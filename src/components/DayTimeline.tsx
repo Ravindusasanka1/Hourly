@@ -53,9 +53,13 @@ export function DayTimeline({ entries, activeTimer, categories, now }: DayTimeli
           style={{ left: `${t.nowFraction * 100}%` }}
         />
       </div>
-      <div className="flex justify-between px-0.5 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
-        <span>{format(t.windowStart, 'HH:mm')}</span>
-        <span>{format(t.windowEnd, 'HH:mm') === '00:00' ? '24:00' : format(t.windowEnd, 'HH:mm')}</span>
+      <div
+        aria-hidden="true"
+        className="flex justify-between px-0.5 font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400"
+      >
+        {['00', '06', '12', '18', '24'].map((h) => (
+          <span key={h}>{h}</span>
+        ))}
       </div>
     </section>
   );

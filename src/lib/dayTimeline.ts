@@ -1,7 +1,6 @@
 /** Pure helpers for the thin "today" strip on the Timer screen. */
-import { addHours, startOfHour } from 'date-fns';
 import type { ActiveTimer, Entry } from '../types';
-import { MS_PER_HOUR, getDayRange, overlapMs } from './time';
+import { getDayRange, overlapMs } from './time';
 
 export interface TimelineSegment {
   categoryId: string;
@@ -11,7 +10,7 @@ export interface TimelineSegment {
 }
 
 export interface DayTimeline {
-  /** Visible window, aligned to whole hours and at least MIN_WINDOW_HOURS long. */
+  /** The whole local day: midnight to midnight. */
   windowStart: number;
   windowEnd: number;
   segments: TimelineSegment[];
@@ -20,12 +19,9 @@ export interface DayTimeline {
   nowFraction: number;
 }
 
-const MIN_WINDOW_HOURS = 6;
-
 /**
  * Today's entries (plus the running timer, ending at `now`) clipped to today,
- * with a window that starts at the first tracked hour and ends at the next
- * whole hour after `now`, so the strip never looks empty early in the day.
+ * on a fixed 24 hour scale so positions mean the same thing all day.
  */
 export function buildDayTimeline(
   entries: readonly Entry[],
@@ -54,13 +50,8 @@ export function buildDayTimeline(
   }
   segments.sort((a, b) => a.start - b.start);
 
-  const firstStart = segments.length > 0 ? segments[0].start : now;
-  let windowStart = Math.max(dayStart, startOfHour(firstStart).getTime());
-  let windowEnd = Math.min(dayEnd, addHours(startOfHour(now), 1).getTime());
-  if (windowEnd - windowStart < MIN_WINDOW_HOURS * MS_PER_HOUR) {
-    windowEnd = Math.min(dayEnd, windowStart + MIN_WINDOW_HOURS * MS_PER_HOUR);
-    windowStart = Math.max(dayStart, Math.min(windowStart, windowEnd - MIN_WINDOW_HOURS * MS_PER_HOUR));
-  }
+  const windowStart = dayStart;
+  const windowEnd = dayEnd;
 
   const trackedMs = segments.reduce((sum, s) => sum + (s.end - s.start), 0);
   const span = windowEnd - windowStart;
