@@ -23,17 +23,10 @@ describe('buildDayTimeline', () => {
     expect(t.segments).toEqual([{ categoryId: 'w', start: at(9), end: at(10, 20), running: true }]);
   });
 
-  it('keeps a minimum window and starts at the first tracked hour', () => {
+  it('always spans the whole day', () => {
     const t = buildDayTimeline([entry('a', 'w', at(9, 15), at(9, 45))], null, at(10, 5));
-    expect(t.windowStart).toBe(at(9));
-    expect(t.windowEnd - t.windowStart).toBe(6 * MS_PER_HOUR);
-    expect(t.nowFraction).toBeGreaterThan(0);
-    expect(t.nowFraction).toBeLessThan(1);
-  });
-
-  it('stays inside the day late in the evening', () => {
-    const t = buildDayTimeline([entry('a', 'w', at(22), at(23, 30))], null, at(23, 45));
+    expect(t.windowStart).toBe(at(0));
     expect(t.windowEnd).toBe(at(24));
-    expect(t.windowStart).toBe(at(18));
+    expect(t.nowFraction).toBeCloseTo((10 + 5 / 60) / 24, 5);
   });
 });
