@@ -339,7 +339,7 @@ export function StatsPage() {
               {[
                 { label: 'Productive', dot: 'bg-emerald-600 dark:bg-emerald-500', ms: summary.productiveMs, note: `${Math.round(summary.productivePercent)}%` },
                 { label: 'Wasted', dot: 'bg-rose-600 dark:bg-rose-500', ms: summary.wastedMs, note: `${Math.round(summary.wastedPercent)}%` },
-                { label: 'Neutral', dot: 'bg-slate-400', ms: summary.neutralMs, note: 'excluded from %' },
+                { label: 'Neutral', dot: 'bg-slate-400', ms: summary.neutralMs, note: 'not in %' },
               ].map((s) => (
                 <div key={s.label}>
                   <dt className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
