@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BackdatePicker } from '../components/BackdatePicker';
 import { CategoryButton } from '../components/CategoryButton';
+import { DayTimeline } from '../components/DayTimeline';
 import { GoalPicker } from '../components/GoalPicker';
 import { StopIcon } from '../components/icons';
 import { TimerRing } from '../components/TimerRing';
@@ -90,6 +91,8 @@ export function TimerPage({ onOpenSettings }: TimerPageProps) {
           Stop
         </button>
       </div>
+
+      <DayTimeline entries={entries} activeTimer={activeTimer} categories={categories} now={now} />
 
       {view.buttons.length > 0 ? (
         <section aria-label="Categories" className="grid grid-cols-2 gap-3">
