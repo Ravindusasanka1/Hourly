@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  ArcElement,
   BarElement,
   CategoryScale,
   Chart as ChartJS,
@@ -13,9 +12,11 @@ import {
   Tooltip,
   type TooltipItem,
 } from 'chart.js';
-import { Bar, Doughnut, Line } from 'react-chartjs-2';
+import { Bar, Line } from 'react-chartjs-2';
 import { ChevronLeftIcon, ChevronRightIcon } from '../components/icons';
+import { useChartTheme } from '../hooks/useChartTheme';
 import { useNow } from '../hooks/useNow';
+import { barChartTitle, rankCategories } from '../lib/categoryRanking';
 import { getStatsInsight } from '../lib/insights';
 import {
   calculateStatsSummary,
@@ -34,7 +35,6 @@ import {
 import { useAppStore } from '../store/useAppStore';
 
 ChartJS.register(
-  ArcElement,
   Tooltip,
   Legend,
   CategoryScale,
@@ -111,75 +111,25 @@ export function StatsPage() {
   // Active or represented categories for doughnut chart
   const activeCategoriesWithData = categories.filter((c) => (summary.categoryTotals[c.id] ?? 0) > 0);
 
-  const doughnutData = {
-    labels: activeCategoriesWithData.map((c) => c.name),
-    datasets: [
-      {
-        data: activeCategoriesWithData.map((c) => summary.categoryTotals[c.id] ?? 0),
-        backgroundColor: activeCategoriesWithData.map((c) => c.color),
-        borderWidth: 0,
-      },
-    ],
-  };
+  const theme = useChartTheme();
+  const rows = rankCategories(categories, summary.categoryTotals);
 
-  const doughnutOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        display: false,
-      },
-      tooltip: {
-        callbacks: {
-          label: (context: TooltipItem<'doughnut'>) => {
-            const ms = context.parsed;
-            const share = Math.round((ms / (summary.totalMs || 1)) * 100);
-            return ` ${context.label}: ${formatDuration(ms)} (${share}%)`;
-          },
-        },
-      },
-    },
-    cutout: '70%',
-  };
+  const seriesColor = (ds: { color: string }, i: number) =>
+    effectiveTrendFilter.kind === 'type' ? (i === 0 ? theme.accent : theme.neutrals[i - 1] ?? theme.text) : ds.color;
 
-  const shouldFillPulseArea = effectiveTrendFilter.kind === 'category' || effectiveTrendFilter.kind === 'type';
-
-  const lineDatasets = [
-    ...trendSeries.datasets.map((ds) => ({
-      label: ds.label,
-      data: ds.hoursData,
-      borderColor: ds.color,
-      backgroundColor: `${ds.color}22`,
-      fill: shouldFillPulseArea,
-      tension: 0.38,
-      borderWidth: effectiveTrendFilter.kind === 'category' ? 2.5 : 2,
-      pointRadius: ds.hoursData.map((v) => (v > 0 ? 3 : 0)),
-      pointHoverRadius: 5,
-      pointBackgroundColor: ds.color,
-      pointBorderColor: '#ffffff',
-      pointBorderWidth: 1.5,
-    })),
-    ...(trendSeries.dailyGoalHours !== null
-      ? [
-          {
-            label: 'Daily Goal',
-            data: trendSeries.labels.map(() => trendSeries.dailyGoalHours ?? 0),
-            borderColor: '#94a3b8',
-            backgroundColor: 'transparent',
-            borderDash: [5, 5],
-            borderWidth: 1.5,
-            pointRadius: 0,
-            pointHoverRadius: 0,
-            fill: false,
-            tension: 0,
-          },
-        ]
-      : []),
-  ];
-
-  const lineData = {
-    labels: trendSeries.labels,
-    datasets: lineDatasets,
+  const tooltip = {
+    backgroundColor: theme.surface,
+    titleColor: theme.text,
+    bodyColor: theme.tooltipText,
+    borderColor: theme.grid,
+    borderWidth: 1,
+    cornerRadius: 8,
+    padding: 10,
+    boxWidth: 8,
+    boxHeight: 8,
+    usePointStyle: true,
+    titleFont: { family: theme.font, size: 11 },
+    bodyFont: { family: theme.font, size: 11 },
   };
 
   const maxTicksX = period === 'day' ? 6 : period === 'month' ? 7 : 12;
@@ -191,45 +141,81 @@ export function StatsPage() {
     return `${Math.round(num * 60)}m`;
   };
 
+  const axes = (stacked: boolean) => ({
+    x: {
+      stacked,
+      grid: { display: false },
+      border: { display: false },
+      ticks: {
+        color: theme.text,
+        font: { family: theme.font, size: 11 },
+        maxRotation: 0,
+        autoSkip: true,
+        maxTicksLimit: maxTicksX,
+      },
+    },
+    y: {
+      stacked,
+      beginAtZero: true,
+      suggestedMax: 1,
+      grid: { color: theme.grid },
+      border: { display: false },
+      ticks: {
+        color: theme.text,
+        font: { family: theme.font, size: 11 },
+        maxTicksLimit: 5,
+        callback: formatYAxisTick,
+      },
+    },
+  });
+
+  const lineData = {
+    labels: trendSeries.labels,
+    datasets: [
+      ...trendSeries.datasets.map((ds, i) => ({
+        label: ds.label,
+        data: ds.hoursData,
+        borderColor: seriesColor(ds, i),
+        backgroundColor: 'transparent',
+        fill: false,
+        tension: 0.35,
+        borderWidth: i === 0 ? 2 : 1.5,
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointBackgroundColor: seriesColor(ds, i),
+        pointBorderWidth: 0,
+      })),
+      ...(trendSeries.dailyGoalHours !== null
+        ? [
+            {
+              label: 'Daily goal',
+              data: trendSeries.labels.map(() => trendSeries.dailyGoalHours ?? 0),
+              borderColor: theme.text,
+              backgroundColor: 'transparent',
+              borderDash: [4, 4],
+              borderWidth: 1,
+              pointRadius: 0,
+              pointHoverRadius: 0,
+              fill: false,
+              tension: 0,
+            },
+          ]
+        : []),
+    ],
+  };
+
   const lineOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    interaction: {
-      mode: 'index' as const,
-      intersect: false,
-    },
-    scales: {
-      x: {
-        grid: { display: false },
-        ticks: {
-          color: '#94a3b8',
-          font: { size: 10 },
-          maxRotation: 0,
-          autoSkip: true,
-          maxTicksLimit: maxTicksX,
-        },
-      },
-      y: {
-        beginAtZero: true,
-        suggestedMax: 1,
-        grid: { color: 'rgba(148, 163, 184, 0.1)' },
-        ticks: {
-          color: '#94a3b8',
-          font: { size: 10 },
-          maxTicksLimit: 5,
-          callback: formatYAxisTick,
-        },
-      },
-    },
+    interaction: { mode: 'index' as const, intersect: false },
+    scales: axes(false),
     plugins: {
       legend: { display: false },
       tooltip: {
+        ...tooltip,
         callbacks: {
-          label: (context: TooltipItem<'line'>) => {
-            const hours = context.parsed.y ?? 0;
-            const ms = Math.round(hours * MS_PER_HOUR);
-            return ` ${context.dataset.label}: ${formatDuration(ms)}`;
-          },
+          label: (context: TooltipItem<'line'>) =>
+            ` ${context.dataset.label}: ${formatDuration(Math.round((context.parsed.y ?? 0) * MS_PER_HOUR))}`,
         },
       },
     },
@@ -241,47 +227,26 @@ export function StatsPage() {
       label: c.name,
       data: bins.map((b) => Number(((b.categoryMs[c.id] ?? 0) / MS_PER_HOUR).toFixed(2))),
       backgroundColor: c.color,
+      borderColor: theme.surface,
+      borderWidth: 1,
+      borderSkipped: false as const,
       stack: 'stack',
-      borderRadius: 3,
+      borderRadius: 2,
+      maxBarThickness: 28,
     })),
   };
 
   const barOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    scales: {
-      x: {
-        stacked: true,
-        grid: { display: false },
-        ticks: {
-          color: '#94a3b8',
-          font: { size: 10 },
-          maxRotation: 0,
-          autoSkip: true,
-          maxTicksLimit: maxTicksX,
-        },
-      },
-      y: {
-        stacked: true,
-        suggestedMax: 1,
-        grid: { color: 'rgba(148, 163, 184, 0.1)' },
-        ticks: {
-          color: '#94a3b8',
-          font: { size: 10 },
-          maxTicksLimit: 5,
-          callback: formatYAxisTick,
-        },
-      },
-    },
+    scales: axes(true),
     plugins: {
       legend: { display: false },
       tooltip: {
+        ...tooltip,
         callbacks: {
-          label: (context: TooltipItem<'bar'>) => {
-            const hours = context.parsed.y ?? 0;
-            const ms = Math.round(hours * MS_PER_HOUR);
-            return ` ${context.dataset.label}: ${formatDuration(ms)}`;
-          },
+          label: (context: TooltipItem<'bar'>) =>
+            ` ${context.dataset.label}: ${formatDuration(Math.round((context.parsed.y ?? 0) * MS_PER_HOUR))}`,
         },
       },
     },
@@ -301,7 +266,7 @@ export function StatsPage() {
 
       {/* Period Toggle */}
       <div className="flex justify-center">
-        <div className="flex rounded-full bg-slate-200/70 p-1 dark:bg-white/10" role="tablist">
+        <div className="flex rounded-full bg-slate-900/8 p-1 dark:bg-white/10" role="tablist">
           {PERIODS.map((p) => {
             const active = period === p.value;
             return (
@@ -366,206 +331,133 @@ export function StatsPage() {
             </p>
           )}
 
-          {/* Summary Card */}
+          {/* Summary */}
           <section aria-label="Summary" className="card p-5">
-            <div className="border-b border-slate-200/70 pb-3 text-center dark:divide-white/10 dark:border-white/10">
-              <span className="label">Total Tracked</span>
-              <p className="text-3xl font-medium">{formatDuration(summary.totalMs)}</p>
-            </div>
-            <div className="grid grid-cols-3 gap-2 pt-3 text-center">
-              <div>
-                <span className="label">Productive</span>
-                <p className="text-lg font-medium text-emerald-600 dark:text-emerald-400">
-                  {Math.round(summary.productivePercent)}%
-                </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {formatDuration(summary.productiveMs)}
-                </p>
-              </div>
-              <div>
-                <span className="label">Wasted</span>
-                <p className="text-lg font-medium text-rose-600 dark:text-rose-400">
-                  {Math.round(summary.wastedPercent)}%
-                </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {formatDuration(summary.wastedMs)}
-                </p>
-              </div>
-              <div>
-                <span className="label">Neutral</span>
-                <p className="text-lg font-medium text-slate-700 dark:text-slate-300">
-                  {formatDuration(summary.neutralMs)}
-                </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">excluded from %</p>
-              </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Total tracked</p>
+            <p className="mt-1 font-mono text-3xl font-medium tabular-nums">{formatDuration(summary.totalMs)}</p>
+            <dl className="mt-4 grid grid-cols-3 gap-4 border-t border-slate-900/10 pt-4 dark:border-white/10">
+              {[
+                { label: 'Productive', dot: 'bg-emerald-600 dark:bg-emerald-500', ms: summary.productiveMs, note: `${Math.round(summary.productivePercent)}%` },
+                { label: 'Wasted', dot: 'bg-rose-600 dark:bg-rose-500', ms: summary.wastedMs, note: `${Math.round(summary.wastedPercent)}%` },
+                { label: 'Neutral', dot: 'bg-slate-400', ms: summary.neutralMs, note: 'not in %' },
+              ].map((s) => (
+                <div key={s.label}>
+                  <dt className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span className={`h-2 w-2 rounded-full ${s.dot}`} />
+                    {s.label}
+                  </dt>
+                  <dd className="mt-1 font-mono text-base tabular-nums">{formatDuration(s.ms)}</dd>
+                  <dd className="font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">{s.note}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          {/* Main chart: time per bin, stacked by category */}
+          <section aria-label={barChartTitle(period)} className="card p-5">
+            <h3 className="mb-4 text-sm font-medium text-slate-500 dark:text-slate-400">{barChartTitle(period)}</h3>
+            <div className="h-64 w-full">
+              <Bar data={barData} options={barOptions} />
             </div>
           </section>
 
-          {/* Category Pulse & Progress (Heart-Rate Trend Line Chart) */}
-          <section aria-label="Category Pulse & Progress" className="card p-5 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                Pulse & Progress ({period})
-              </h3>
-              {trendSeries.dailyGoalHours !== null && (
-                <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                  <span className="inline-block w-3 border-t-2 border-dashed border-slate-400" />
-                  Goal: {formatDuration(trendSeries.dailyGoalHours * MS_PER_HOUR)}/day
-                </span>
-              )}
+          {/* Ranked categories */}
+          <section aria-label="Categories" className="card p-5">
+            <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400">Categories</h3>
+            <ul className="mt-4 space-y-4">
+              {rows.map((r) => (
+                <li key={r.id}>
+                  <div className="flex items-baseline gap-3 text-sm">
+                    <span className="h-2 w-2 shrink-0 translate-y-[-1px] rounded-full" style={{ backgroundColor: r.color }} />
+                    <span className="min-w-0 flex-1 truncate">{r.name}</span>
+                    <span className="font-mono tabular-nums">{formatDuration(r.ms)}</span>
+                    <span className="w-10 text-right font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                      {Math.round(r.share)}%
+                    </span>
+                  </div>
+                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-900/10 dark:bg-white/10">
+                    <div className="h-full rounded-full" style={{ width: `${r.share}%`, backgroundColor: r.color }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Trend */}
+          <section aria-label="Trend" className="card space-y-4 p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400">Trend</h3>
+              <select
+                id="trend-filter"
+                aria-label="Trend subject"
+                className="input min-h-9 w-auto max-w-[60%] py-0 text-sm"
+                value={
+                  effectiveTrendFilter.kind === 'category' ? `cat:${effectiveTrendFilter.categoryId}` : effectiveTrendFilter.kind
+                }
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setTrendFilter(v === 'type' || v === 'all' ? { kind: v } : { kind: 'category', categoryId: v.slice(4) });
+                }}
+              >
+                <option value="type">Productive and wasted</option>
+                <option value="all">All categories</option>
+                {selectableCategories.map((cat) => (
+                  <option key={cat.id} value={`cat:${cat.id}`}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            {/* Filter Chips: Productive vs Wasted | All Categories | Individual Category Chips */}
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Trend filter">
-              <button
-                type="button"
-                id="trend-filter-type"
-                onClick={() => setTrendFilter({ kind: 'type' })}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                  effectiveTrendFilter.kind === 'type'
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/15'
-                }`}
-              >
-                Productive vs Wasted
-              </button>
-              <button
-                type="button"
-                id="trend-filter-all"
-                onClick={() => setTrendFilter({ kind: 'all' })}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                  effectiveTrendFilter.kind === 'all'
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/15'
-                }`}
-              >
-                All Categories
-              </button>
-              {selectableCategories.map((cat) => {
-                const isSelected =
-                  effectiveTrendFilter.kind === 'category' &&
-                  effectiveTrendFilter.categoryId === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    id={`trend-filter-cat-${cat.id}`}
-                    onClick={() => setTrendFilter({ kind: 'category', categoryId: cat.id })}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
-                      isSelected
-                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/15'
-                    }`}
-                  >
-                    <span
-                      className="h-2 w-2 rounded-full shrink-0"
-                      style={{ backgroundColor: cat.color }}
-                    />
-                    <span>{cat.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Period-over-Period Comparison Strip */}
-            <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-slate-100/80 px-3.5 py-2.5 dark:bg-white/5">
+            <div className="flex items-end justify-between gap-3">
               <div>
-                <span className="text-xs text-slate-500 dark:text-slate-400">
-                  {trendComparison.subjectLabel}
-                </span>
-                <p className="text-lg font-medium">
-                  {formatDuration(trendComparison.currentMs)}
-                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{trendComparison.subjectLabel}</p>
+                <p className="font-mono text-xl tabular-nums">{formatDuration(trendComparison.currentMs)}</p>
               </div>
-              <div className="text-right">
+              <div className="text-right text-xs tabular-nums">
                 {trendComparison.deltaMs === 0 ? (
-                  <span className="inline-block rounded-full bg-slate-200/80 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-white/10 dark:text-slate-300">
-                    No change {trendComparison.comparisonPeriodLabel}
-                  </span>
+                  <p className="text-slate-600 dark:text-slate-300">No change {trendComparison.comparisonPeriodLabel}</p>
                 ) : (
-                  <span
-                    className={`inline-block text-xs font-medium tabular-nums ${
-                      isDeltaGood
-                        ? 'text-emerald-700 dark:text-emerald-400'
-                        : 'text-rose-700 dark:text-rose-400'
-                    }`}
+                  <p
+                    className={
+                      isDeltaGood ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
+                    }
                   >
                     {trendComparison.deltaMs > 0 ? '+' : '−'}
                     {formatDuration(Math.abs(trendComparison.deltaMs))}
                     {trendComparison.deltaPercent !== null
-                      ? ` (${trendComparison.deltaMs > 0 ? '+' : ''}${Math.round(
-                          trendComparison.deltaPercent,
-                        )}%)`
+                      ? ` (${trendComparison.deltaMs > 0 ? '+' : ''}${Math.round(trendComparison.deltaPercent)}%)`
                       : ''}{' '}
                     {trendComparison.comparisonPeriodLabel}
-                  </span>
+                  </p>
                 )}
-                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-slate-500 dark:text-slate-400">
                   Previous: {formatDuration(trendComparison.previousMs)}
                 </p>
               </div>
             </div>
 
-            {/* Pulse / Heart-Rate Line Chart */}
-            <div className="h-56 w-full">
+            <div className="h-44 w-full">
               <Line data={lineData} options={lineOptions} />
             </div>
 
-            {/* Legend for Visible Pulse Lines */}
-            <div className="flex flex-wrap justify-center gap-3 pt-1">
-              {trendSeries.datasets.map((ds) => (
-                <div key={ds.id} className="flex items-center gap-1.5 text-xs">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: ds.color }}
-                  />
-                  <span className="font-medium">{ds.label}:</span>
-                  <span className="text-slate-500 dark:text-slate-400">
-                    {formatDuration(ds.totalMs)}
-                  </span>
-                </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+              {trendSeries.datasets.map((ds, i) => (
+                <span key={ds.id} className="inline-flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: seriesColor(ds, i) }} />
+                  {ds.label}
+                  <span className="font-mono tabular-nums">{formatDuration(ds.totalMs)}</span>
+                </span>
               ))}
-            </div>
-          </section>
-
-          {/* Category Share Doughnut Chart */}
-          {summary.totalMs > 0 && (
-            <section aria-label="Category Share" className="card p-5">
-              <h3 className="mb-4 text-sm font-medium text-slate-500 dark:text-slate-400">
-                Category Share
-              </h3>
-              <div className="relative mx-auto h-48 w-48">
-                <Doughnut data={doughnutData} options={doughnutOptions} />
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-xs text-slate-500 dark:text-slate-400">Total</span>
-                  <span className="text-sm font-medium">{formatDuration(summary.totalMs)}</span>
-                </div>
-              </div>
-              <div className="mt-4 flex flex-wrap justify-center gap-3">
-                {activeCategoriesWithData.map((c) => {
-                  const share = Math.round(summary.categoryShares[c.id] ?? 0);
-                  const ms = summary.categoryTotals[c.id] ?? 0;
-                  return (
-                    <div key={c.id} className="flex items-center gap-1.5 text-xs">
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c.color }} />
-                      <span className="font-medium">{c.name}:</span>
-                      <span className="text-slate-500 dark:text-slate-400">
-                        {formatDuration(ms)} ({share}%)
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {/* Stacked Bar Chart */}
-          <section aria-label="Activity Breakdown" className="card p-5">
-            <h3 className="mb-4 text-sm font-medium text-slate-500 dark:text-slate-400">
-              Activity Breakdown ({period})
-            </h3>
-            <div className="h-52 w-full">
-              <Bar data={barData} options={barOptions} />
+              {trendSeries.dailyGoalHours !== null && (
+                <span className="inline-flex items-center gap-2">
+                  <span className="inline-block w-3 border-t border-dashed border-slate-500" />
+                  Goal
+                  <span className="font-mono tabular-nums">
+                    {formatDuration(trendSeries.dailyGoalHours * MS_PER_HOUR)}/day
+                  </span>
+                </span>
+              )}
             </div>
           </section>
         </div>
