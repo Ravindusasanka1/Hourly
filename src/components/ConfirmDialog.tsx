@@ -38,7 +38,7 @@ function ConfirmDialogBody({
       {requireText !== undefined && (
         <div className="mt-4">
           <label htmlFor={`${id}-input`} className="label">
-            Type <span className="font-mono normal-case text-rose-500">{requireText}</span> to confirm
+            Type <span className="font-mono text-rose-500">{requireText}</span> to confirm
           </label>
           <input
             id={`${id}-input`}

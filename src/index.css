@@ -2,7 +2,33 @@
 
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --color-goal: #10b981;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+  --color-goal: #4a9a78;
+
+  /* Neutral ramp, tinted slightly toward paper and ink */
+  --color-slate-50: #f7f6f3;
+  --color-slate-100: #efede9;
+  --color-slate-200: #e2e0db;
+  --color-slate-300: #cdcac4;
+  --color-slate-400: #9a978f;
+  --color-slate-500: #77746c;
+  --color-slate-600: #5a5852;
+  --color-slate-700: #43423d;
+  --color-slate-800: #2a2a27;
+  --color-slate-900: #1d1d1b;
+  --color-slate-950: #141413;
+
+  /* One accent: ink blue (replaces indigo everywhere) */
+  --color-indigo-50: #eef3fa;
+  --color-indigo-100: #dde7f4;
+  --color-indigo-300: #a9c0e3;
+  --color-indigo-400: #86a5d6;
+  --color-indigo-500: #4a73ae;
+  --color-indigo-600: #2f5d9a;
+  --color-indigo-700: #264b7c;
+  --color-indigo-950: #101a2b;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
@@ -14,10 +40,6 @@
 
   body {
     @apply bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
-    background-image:
-      radial-gradient(60rem 30rem at 10% -10%, rgb(99 102 241 / 0.14), transparent 60%),
-      radial-gradient(50rem 30rem at 110% 10%, rgb(236 72 153 / 0.10), transparent 60%);
-    background-attachment: fixed;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -34,44 +56,45 @@
   }
 }
 
+/* Radius scale: controls 10, cards 16, sheets 20 */
 @utility card {
-  @apply rounded-3xl border border-slate-200/70 bg-white/70 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/5;
+  @apply rounded-2xl border border-slate-900/10 bg-white dark:border-white/10 dark:bg-slate-900;
 }
 
 @utility btn {
-  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 text-sm font-semibold transition active:scale-[0.97] disabled:opacity-40;
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium transition-colors duration-150 active:scale-[0.98] disabled:opacity-40;
 }
 
 @utility btn-primary {
-  @apply btn bg-indigo-600 text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500;
+  @apply btn bg-indigo-600 text-white hover:bg-indigo-700;
 }
 
 @utility btn-ghost {
-  @apply btn bg-slate-200/70 text-slate-800 hover:bg-slate-300/70 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/15;
+  @apply btn bg-slate-900/5 text-slate-800 hover:bg-slate-900/10 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/15;
 }
 
 @utility btn-danger {
-  @apply btn bg-rose-600 text-white shadow-lg shadow-rose-600/25 hover:bg-rose-500;
+  @apply btn bg-rose-700 text-white hover:bg-rose-600;
 }
 
 @utility chip {
-  @apply inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium transition active:scale-95;
+  @apply inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium transition-colors duration-150 active:scale-[0.98];
 }
 
 @utility chip-off {
-  @apply chip border-slate-300/80 bg-white/60 text-slate-700 hover:border-slate-400 dark:border-white/15 dark:bg-white/5 dark:text-slate-300;
+  @apply chip border-slate-900/15 bg-transparent text-slate-700 hover:border-slate-900/30 dark:border-white/15 dark:text-slate-300 dark:hover:border-white/30;
 }
 
 @utility chip-on {
-  @apply chip border-indigo-500 bg-indigo-600 text-white shadow-md shadow-indigo-600/30;
+  @apply chip border-indigo-600 bg-indigo-600 text-white;
 }
 
 @utility input {
-  @apply min-h-12 w-full rounded-2xl border border-slate-300 bg-white px-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 focus:outline-none dark:border-white/15 dark:bg-slate-900 dark:text-slate-100;
+  @apply min-h-12 w-full rounded-xl border border-slate-900/15 bg-white px-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 focus:outline-none dark:border-white/15 dark:bg-slate-900 dark:text-slate-100;
 }
 
 @utility label {
-  @apply mb-1.5 block text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400;
+  @apply mb-2 block text-xs font-medium text-slate-500 dark:text-slate-400;
 }
 
 @keyframes fade-in {
@@ -85,7 +108,7 @@
 
 @keyframes sheet-up {
   from {
-    transform: translateY(24px);
+    transform: translateY(16px);
     opacity: 0;
   }
   to {
@@ -94,32 +117,17 @@
   }
 }
 
-@keyframes soft-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.55;
-  }
-}
-
 .animate-fade-in {
-  animation: fade-in 160ms ease-out both;
+  animation: fade-in 160ms var(--ease-out-soft) both;
 }
 
 .animate-sheet-up {
-  animation: sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.animate-soft-pulse {
-  animation: soft-pulse 2s ease-in-out infinite;
+  animation: sheet-up 200ms var(--ease-out-soft) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
-  .animate-sheet-up,
-  .animate-soft-pulse {
+  .animate-sheet-up {
     animation: none;
   }
 }

@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'Hourly · Personal Time Tracker',
         short_name: 'Hourly',
         description: 'Track how your time is spent and measure productive vs wasted time.',
-        theme_color: '#4f46e5',
-        background_color: '#0f172a',
+        theme_color: '#1d1d1b',
+        background_color: '#141413',
         display: 'standalone',
         orientation: 'portrait',
         icons: [

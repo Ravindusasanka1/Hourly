@@ -122,23 +122,23 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="pt-2 text-2xl font-bold tracking-tight">Settings</h1>
+      <h1 className="pt-2 text-2xl font-medium">Settings</h1>
 
       {toastMessage && (
-        <div id="settings-toast" className="animate-fade-in rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-medium text-white shadow-lg">
+        <div id="settings-toast" className="animate-fade-in rounded-xl bg-indigo-600 px-4 py-3 text-sm font-medium text-white">
           {toastMessage}
         </div>
       )}
 
       {/* Backup & Export/Import Section */}
       <section aria-labelledby="backup-heading" className="space-y-4">
-        <h2 id="backup-heading" className="text-lg font-semibold">
+        <h2 id="backup-heading" className="text-lg font-medium">
           Data & Backup
         </h2>
 
         {showReminder && reminderMessage && (
           <div id="export-reminder-banner" className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-200">
-            <p className="font-semibold">Backup reminder</p>
+            <p className="font-medium">Backup reminder</p>
             <p className="mt-1 text-xs">{reminderMessage}</p>
           </div>
         )}
@@ -185,7 +185,7 @@ export function SettingsPage() {
       {/* Categories Section */}
       <section aria-labelledby="categories-heading" className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 id="categories-heading" className="text-lg font-semibold">
+          <h2 id="categories-heading" className="text-lg font-medium">
             Categories
           </h2>
           <button id="category-add" type="button" className="btn-primary min-h-10 px-4" onClick={() => setForm({ category: null })}>
@@ -205,8 +205,8 @@ export function SettingsPage() {
                   <p className="truncate font-medium">{c.name}</p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {TYPE_LABEL[c.type]}
-                    {c.dailyGoalMinutes ? ` · Goal ${c.dailyGoalMinutes}m` : ''}
-                    {activeTimer?.categoryId === c.id && ' · Running'}
+                    {c.dailyGoalMinutes ? `, goal ${c.dailyGoalMinutes}m` : ''}
+                    {activeTimer?.categoryId === c.id && ', running'}
                   </p>
                 </div>
                 <button
@@ -233,7 +233,7 @@ export function SettingsPage() {
 
       {/* Archived Categories Section */}
       <section aria-labelledby="archived-heading" className="space-y-3">
-        <h2 id="archived-heading" className="text-lg font-semibold">
+        <h2 id="archived-heading" className="text-lg font-medium">
           Archived
         </h2>
         {archived.length === 0 ? (
@@ -328,7 +328,7 @@ export function SettingsPage() {
         >
           <div className="space-y-4">
             <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-600 dark:text-rose-400">
-              <p className="font-semibold">Validation Error</p>
+              <p className="font-medium">Validation error</p>
               <p className="mt-1 text-xs">{importState.message}</p>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">

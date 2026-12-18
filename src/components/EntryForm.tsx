@@ -198,7 +198,7 @@ export function EntryForm({ entry, now, onClose }: EntryFormProps) {
 
           {overlaps && overlaps.length > 0 && (
             <div id="entry-overlap-warning" className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-200">
-              <p className="font-semibold">Time range overlaps with:</p>
+              <p className="font-medium">Time range overlaps with:</p>
               <ul className="mt-1 list-inside list-disc space-y-0.5 text-xs">
                 {overlaps.map((o, idx) => (
                   <li key={idx}>{getOverlapLabel(o)}</li>
@@ -208,7 +208,7 @@ export function EntryForm({ entry, now, onClose }: EntryFormProps) {
                 <button
                   id="entry-save-anyway"
                   type="button"
-                  className="btn min-h-10 bg-amber-600 px-4 text-xs font-semibold text-white hover:bg-amber-500"
+                  className="btn min-h-10 bg-amber-600 px-4 text-xs font-medium text-white hover:bg-amber-500"
                   onClick={handleSaveAnyway}
                 >
                   Save anyway

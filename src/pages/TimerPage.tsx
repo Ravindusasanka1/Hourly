@@ -41,7 +41,7 @@ export function TimerPage({ onOpenSettings }: TimerPageProps) {
   return (
     <div className="space-y-6">
       <header className="pt-2 text-center">
-        <h1 className="text-sm font-semibold tracking-[0.2em] text-slate-500 uppercase dark:text-slate-400">Hourly</h1>
+        <h1 className="text-lg font-medium">Hourly</h1>
       </header>
 
       <TimerRing
@@ -69,7 +69,7 @@ export function TimerPage({ onOpenSettings }: TimerPageProps) {
           <button
             id="timer-resume"
             type="button"
-            className="btn w-full max-w-xs border border-indigo-500/30 bg-indigo-50/80 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-400/20 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/70"
+            className="btn w-full max-w-xs border border-slate-900/15 text-slate-800 hover:bg-slate-900/5 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5"
             onClick={() => handleTap(view.previousCategory!.id)}
           >
             <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: view.previousCategory.color }} />
@@ -82,7 +82,7 @@ export function TimerPage({ onOpenSettings }: TimerPageProps) {
         <button
           id="timer-stop"
           type="button"
-          className="btn min-w-40 bg-slate-900 text-white shadow-lg hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+          className="btn min-w-40 bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
           disabled={!view.isRunning}
           onClick={handleStop}
         >

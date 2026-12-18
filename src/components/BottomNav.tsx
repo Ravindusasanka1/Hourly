@@ -19,7 +19,7 @@ export function BottomNav({ active, onChange }: BottomNavProps) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/70 bg-white/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/80"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-900/10 bg-slate-50 pb-[env(safe-area-inset-bottom)] dark:border-white/10 dark:bg-slate-950"
     >
       <ul className="mx-auto grid max-w-md grid-cols-4">
         {TABS.map(({ id, label, Icon }) => {
@@ -31,18 +31,18 @@ export function BottomNav({ active, onChange }: BottomNavProps) {
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onChange(id)}
-                className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-medium transition ${
+                className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150 ${
                   isActive
-                    ? 'text-indigo-600 dark:text-indigo-400'
+                    ? 'text-slate-900 dark:text-white'
                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 <span
-                  className={`flex h-8 w-14 items-center justify-center rounded-full transition ${
-                    isActive ? 'bg-indigo-500/15' : ''
+                  className={`flex h-8 w-14 items-center justify-center rounded-lg transition-colors duration-150 ${
+                    isActive ? 'bg-slate-900/10 dark:bg-white/10' : ''
                   }`}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-5 w-5" strokeWidth={1.5} />
                 </span>
                 {label}
               </button>
