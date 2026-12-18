@@ -117,6 +117,21 @@
   }
 }
 
+@keyframes digit-in {
+  from {
+    transform: translateY(35%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-digit-in {
+  animation: digit-in 220ms var(--ease-out-soft) both;
+}
+
 .animate-fade-in {
   animation: fade-in 160ms var(--ease-out-soft) both;
 }
@@ -127,6 +142,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
+  .animate-digit-in,
   .animate-sheet-up {
     animation: none;
   }
