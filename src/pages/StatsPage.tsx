@@ -294,7 +294,7 @@ export function StatsPage() {
   return (
     <div className="space-y-6">
       <header className="pt-2 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">Stats</h1>
+        <h1 className="text-2xl font-medium">Stats</h1>
       </header>
 
       {/* Period Toggle */}
@@ -309,9 +309,9 @@ export function StatsPage() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                className={`min-h-9 rounded-full px-4 text-xs font-semibold transition ${
+                className={`min-h-9 rounded-full px-4 text-xs font-medium transition ${
                   active
-                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
+                    ? 'bg-white text-slate-900 dark:bg-slate-900 dark:text-white'
                     : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                 }`}
                 onClick={() => handlePeriodChange(p.value)}
@@ -334,7 +334,7 @@ export function StatsPage() {
         >
           <ChevronLeftIcon className="h-5 w-5" />
         </button>
-        <h2 id="stats-period-label" className="text-base font-semibold">
+        <h2 id="stats-period-label" className="text-base font-medium">
           {periodLabel}
         </h2>
         <button
@@ -362,12 +362,12 @@ export function StatsPage() {
           <section aria-label="Summary" className="card p-5">
             <div className="border-b border-slate-200/70 pb-3 text-center dark:divide-white/10 dark:border-white/10">
               <span className="label">Total Tracked</span>
-              <p className="text-3xl font-bold tracking-tight">{formatDuration(summary.totalMs)}</p>
+              <p className="text-3xl font-medium">{formatDuration(summary.totalMs)}</p>
             </div>
             <div className="grid grid-cols-3 gap-2 pt-3 text-center">
               <div>
                 <span className="label">Productive</span>
-                <p className="text-lg font-semibold text-emerald-600 dark:text-emerald-400">
+                <p className="text-lg font-medium text-emerald-600 dark:text-emerald-400">
                   {Math.round(summary.productivePercent)}%
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -376,7 +376,7 @@ export function StatsPage() {
               </div>
               <div>
                 <span className="label">Wasted</span>
-                <p className="text-lg font-semibold text-rose-600 dark:text-rose-400">
+                <p className="text-lg font-medium text-rose-600 dark:text-rose-400">
                   {Math.round(summary.wastedPercent)}%
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -385,7 +385,7 @@ export function StatsPage() {
               </div>
               <div>
                 <span className="label">Neutral</span>
-                <p className="text-lg font-semibold text-slate-700 dark:text-slate-300">
+                <p className="text-lg font-medium text-slate-700 dark:text-slate-300">
                   {formatDuration(summary.neutralMs)}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">excluded from %</p>
@@ -396,7 +396,7 @@ export function StatsPage() {
           {/* Category Pulse & Progress (Heart-Rate Trend Line Chart) */}
           <section aria-label="Category Pulse & Progress" className="card p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wide dark:text-slate-400">
+              <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400">
                 Pulse & Progress ({period})
               </h3>
               {trendSeries.dailyGoalHours !== null && (
@@ -415,7 +415,7 @@ export function StatsPage() {
                 onClick={() => setTrendFilter({ kind: 'type' })}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                   effectiveTrendFilter.kind === 'type'
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'bg-indigo-600 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/15'
                 }`}
               >
@@ -427,7 +427,7 @@ export function StatsPage() {
                 onClick={() => setTrendFilter({ kind: 'all' })}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                   effectiveTrendFilter.kind === 'all'
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'bg-indigo-600 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/15'
                 }`}
               >
@@ -445,7 +445,7 @@ export function StatsPage() {
                     onClick={() => setTrendFilter({ kind: 'category', categoryId: cat.id })}
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
                       isSelected
-                        ? 'bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900'
+                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/15'
                     }`}
                   >
@@ -465,7 +465,7 @@ export function StatsPage() {
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   {trendComparison.subjectLabel}
                 </span>
-                <p className="text-lg font-bold tracking-tight">
+                <p className="text-lg font-medium">
                   {formatDuration(trendComparison.currentMs)}
                 </p>
               </div>
@@ -476,13 +476,13 @@ export function StatsPage() {
                   </span>
                 ) : (
                   <span
-                    className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                    className={`inline-block text-xs font-medium tabular-nums ${
                       isDeltaGood
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                        : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-rose-700 dark:text-rose-400'
                     }`}
                   >
-                    {trendComparison.deltaMs > 0 ? '▲ +' : '▼ -'}
+                    {trendComparison.deltaMs > 0 ? '+' : '−'}
                     {formatDuration(Math.abs(trendComparison.deltaMs))}
                     {trendComparison.deltaPercent !== null
                       ? ` (${trendComparison.deltaMs > 0 ? '+' : ''}${Math.round(
@@ -523,14 +523,14 @@ export function StatsPage() {
           {/* Category Share Doughnut Chart */}
           {summary.totalMs > 0 && (
             <section aria-label="Category Share" className="card p-5">
-              <h3 className="mb-4 text-sm font-semibold text-slate-500 uppercase tracking-wide dark:text-slate-400">
+              <h3 className="mb-4 text-sm font-medium text-slate-500 dark:text-slate-400">
                 Category Share
               </h3>
               <div className="relative mx-auto h-48 w-48">
                 <Doughnut data={doughnutData} options={doughnutOptions} />
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-xs text-slate-500 dark:text-slate-400">Total</span>
-                  <span className="text-sm font-bold">{formatDuration(summary.totalMs)}</span>
+                  <span className="text-sm font-medium">{formatDuration(summary.totalMs)}</span>
                 </div>
               </div>
               <div className="mt-4 flex flex-wrap justify-center gap-3">
@@ -553,7 +553,7 @@ export function StatsPage() {
 
           {/* Stacked Bar Chart */}
           <section aria-label="Activity Breakdown" className="card p-5">
-            <h3 className="mb-4 text-sm font-semibold text-slate-500 uppercase tracking-wide dark:text-slate-400">
+            <h3 className="mb-4 text-sm font-medium text-slate-500 dark:text-slate-400">
               Activity Breakdown ({period})
             </h3>
             <div className="h-52 w-full">

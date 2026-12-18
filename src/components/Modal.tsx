@@ -24,16 +24,16 @@ export function Modal({ open, title, onClose, children, id }: ModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="presentation">
-      <div className="animate-fade-in absolute inset-0 bg-slate-950/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="animate-fade-in absolute inset-0 bg-slate-950/50" onClick={onClose} />
       <section
         id={id}
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${id}-title`}
-        className="animate-sheet-up relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-white/10 bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl dark:bg-slate-900"
+        className="animate-sheet-up relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-white/10 bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-2xl dark:bg-slate-900"
       >
         <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-white/20" />
-        <h2 id={`${id}-title`} className="mb-4 text-lg font-semibold">
+        <h2 id={`${id}-title`} className="mb-4 text-lg font-medium">
           {title}
         </h2>
         {children}

@@ -35,7 +35,7 @@ export function BackdatePicker({ value, onChange, elapsedMs }: BackdatePickerPro
 
   return (
     <div className="space-y-1.5 text-center">
-      <p className="label">Switched earlier? (optional)</p>
+      <p className="label">Switched earlier</p>
       <div className="flex flex-wrap justify-center gap-2" role="radiogroup" aria-label="Backdated switch">
         {PRESETS.map((p) => {
           const isSelected = value === p;

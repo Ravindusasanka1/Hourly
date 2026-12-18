@@ -35,7 +35,7 @@ export function HistoryPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between pt-2">
-        <h1 className="text-2xl font-bold tracking-tight">History</h1>
+        <h1 className="text-2xl font-medium">History</h1>
         <button
           id="entry-add"
           type="button"
@@ -75,7 +75,7 @@ export function HistoryPage() {
                 className="space-y-2"
               >
                 <div className="flex items-baseline justify-between px-1">
-                  <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide dark:text-slate-400">
+                  <h2 className="text-sm font-medium text-slate-500 dark:text-slate-400">
                     {dayLabel}
                   </h2>
                   <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
@@ -108,7 +108,7 @@ export function HistoryPage() {
                                 {cat?.name ?? 'Unknown'}
                               </p>
                               {spansNextDay && (
-                                <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-600 dark:bg-indigo-400/10 dark:text-indigo-400">
+                                <span className="text-xs text-slate-500 dark:text-slate-400">
                                   continues next day
                                 </span>
                               )}
@@ -117,7 +117,7 @@ export function HistoryPage() {
                               {rangeLabel}
                             </p>
                             {e.note && (
-                              <p className="mt-0.5 truncate text-xs text-slate-600 italic dark:text-slate-300">
+                              <p className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-300">
                                 {e.note}
                               </p>
                             )}
