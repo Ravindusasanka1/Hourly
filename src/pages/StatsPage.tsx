@@ -16,6 +16,7 @@ import {
 import { Bar, Doughnut, Line } from 'react-chartjs-2';
 import { ChevronLeftIcon, ChevronRightIcon } from '../components/icons';
 import { useNow } from '../hooks/useNow';
+import { getStatsInsight } from '../lib/insights';
 import {
   calculateStatsSummary,
   calculateTrendComparison,
@@ -100,6 +101,7 @@ export function StatsPage() {
   );
 
   const hasData = summary.totalMs > 0 || trendComparison.previousMs > 0;
+  const insight = getStatsInsight(period, referenceDate, entries, activeTimer, categories, now);
 
   // Categories available in filter chips (non-archived or having data in the current period)
   const selectableCategories = categories.filter(
@@ -358,6 +360,12 @@ export function StatsPage() {
         </div>
       ) : (
         <div className="space-y-6">
+          {insight && (
+            <p id="stats-insight" className="px-1 text-sm text-slate-600 dark:text-slate-300">
+              {insight}
+            </p>
+          )}
+
           {/* Summary Card */}
           <section aria-label="Summary" className="card p-5">
             <div className="border-b border-slate-200/70 pb-3 text-center dark:divide-white/10 dark:border-white/10">
