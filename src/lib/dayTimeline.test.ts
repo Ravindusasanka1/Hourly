@@ -30,3 +30,34 @@ describe('buildDayTimeline', () => {
     expect(t.nowFraction).toBeCloseTo((10 + 5 / 60) / 24, 5);
   });
 });
+
+import { segmentAtTime, totalsByCategory } from './dayTimeline';
+
+describe('totalsByCategory', () => {
+  it('sums per category, sorts by time and computes shares of tracked time', () => {
+    const segs = [
+      { categoryId: 'w', start: at(9), end: at(10), running: false },
+      { categoryId: 's', start: at(10), end: at(10, 20), running: false },
+      { categoryId: 'w', start: at(11), end: at(12), running: false },
+    ];
+    const totals = totalsByCategory(segs);
+    expect(totals.map((t) => t.categoryId)).toEqual(['w', 's']);
+    expect(totals[0].ms).toBe(2 * MS_PER_HOUR);
+    expect(totals[0].share).toBeCloseTo(85.714, 2);
+    expect(totals[0].share + totals[1].share).toBeCloseTo(100, 5);
+  });
+  it('is empty without segments', () => expect(totalsByCategory([])).toEqual([]));
+});
+
+describe('segmentAtTime', () => {
+  const segs = [
+    { categoryId: 'w', start: at(9), end: at(10), running: false },
+    { categoryId: 's', start: at(12), end: at(12, 5), running: false },
+  ];
+  it('finds the segment containing the time', () => expect(segmentAtTime(segs, at(9, 30), 0)?.categoryId).toBe('w'));
+  it('allows slack for thin segments', () => {
+    expect(segmentAtTime(segs, at(12, 20), 30 * MS_PER_MINUTE)?.categoryId).toBe('s');
+    expect(segmentAtTime(segs, at(12, 20), 5 * MS_PER_MINUTE)).toBeNull();
+  });
+  it('returns null on an empty strip', () => expect(segmentAtTime([], at(9), 1e9)).toBeNull());
+});
